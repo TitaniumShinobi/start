@@ -11,8 +11,10 @@ import { collectRepositoryEvidence } from '../src/evidence/collect.js';
 import { createCapabilityAddress, isParentAddress } from '../src/mdbo/address.js';
 import { OPERATORS, executionOrder } from '../src/operators/index.js';
 import { discoverRepositoryRoot } from '../src/repository/root.js';
+import { finding } from '../src/results/finding.js';
 import { FINDING_STATUSES } from '../src/results/status.js';
 import { runInspection } from '../src/cli.js';
+import { inspectWithRegistry } from '../src/mdbo/engine.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -60,6 +62,60 @@ test('keeps result statuses and ordering stable', () => {
   assert.ok(result.findings.length >= 2);
   assert.deepEqual([...result.findings].map((item) => item.capability_address), [...result.findings].map((item) => item.capability_address).sort());
   for (const item of result.findings) assert.ok(FINDING_STATUSES.includes(item.status));
+});
+
+test('supports every finding status as a structured result', () => {
+  const capability = { address: createCapabilityAddress(['skill', 'status', 'semantics']) };
+  for (const status of FINDING_STATUSES) {
+    const item = finding({
+      capability,
+      status,
+      diagnosticId: `STATUS_${status}`,
+      applicability: status === 'NOT_APPLICABLE' ? 'NOT_APPLICABLE' : 'APPLICABLE',
+      evidence: { status },
+      verification: 'Status-specific verification is required.',
+    });
+    assert.equal(item.status, status);
+    assert.equal(item.evidence.status, status);
+  }
+});
+
+test('selects only applicable registered capabilities in stable address order', () => {
+  const registry = new CapabilityRegistry();
+  registry.register({
+    id: 'selected',
+    address: ['skill', 'selection', 'selected'],
+    operators: ['OBSERVE'],
+    isApplicable: () => true,
+    execute: ({ capability }) => [finding({
+      capability,
+      status: 'PASS',
+      diagnosticId: 'SELECTED',
+      applicability: 'APPLICABLE',
+      evidence: { selected: true },
+    })],
+  });
+  registry.register({
+    id: 'skipped',
+    address: ['skill', 'selection', 'skipped'],
+    operators: ['OBSERVE'],
+    isApplicable: () => false,
+    execute: ({ capability }) => [finding({
+      capability,
+      status: 'FAIL',
+      diagnosticId: 'SHOULD_NOT_RUN',
+      applicability: 'APPLICABLE',
+      evidence: {},
+    })],
+  });
+  const result = inspectWithRegistry({
+    registry,
+    target: root,
+    repository: { status: 'PASS' },
+    evidence: { manifests: [] },
+  });
+  assert.deepEqual(result.capabilities, ['skill/selection/selected']);
+  assert.deepEqual(result.findings.map((item) => item.diagnostic_id), ['SELECTED']);
 });
 
 test('keeps ACT orthogonal and available without executing it', () => {
