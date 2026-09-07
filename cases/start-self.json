@@ -1,0 +1,9 @@
+{
+  "case": "start-self-command-target",
+  "target": ".",
+  "expected_capability": "skill/repository-command/target-resolution",
+  "expected_status": "FAIL",
+  "expected_diagnostic_id": "START_COMMAND_TARGET_UNRESOLVABLE",
+  "expected_manifest_suffix": "probes/node/package.json",
+  "expected_script": "test"
+}
