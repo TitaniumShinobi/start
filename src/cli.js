@@ -1,4 +1,5 @@
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { collectRepositoryEvidence } from './evidence/collect.js';
 import { registerCommandTargetCapability } from './capabilities/commandTarget.js';
 import { registerRepositoryRootCapability } from './capabilities/repositoryRoot.js';
@@ -45,7 +46,12 @@ export function runInspection(target = process.cwd()) {
     });
   }
   const evidence = collectRepositoryEvidence(repository.root);
-  const rootManifest = evidence.manifests.find((manifest) => manifest.relative_path === 'package.json')?.path;
+  // Avoid recursively executing START's own test script during self-inspection,
+  // while leaving another repository's root scripts fully inspectable.
+  const implementationRoot = resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
+  const rootManifest = repository.root === implementationRoot
+    ? evidence.manifests.find((manifest) => manifest.relative_path === 'package.json')?.path
+    : null;
   return inspectWithRegistry({
     registry,
     target: repository.target,

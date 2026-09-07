@@ -6,7 +6,7 @@ export function registerCommandTargetCapability(registry) {
     id: 'repository-command-target-resolution',
     address: ['skill', 'repository-command', 'target-resolution'],
     operators: ['OBSERVE', 'ASSESS', 'DECIDE', 'VERIFY'],
-    isApplicable: (evidence) => evidence.manifests.some((manifest) => manifest.scripts.some((script) => script.name === 'test')),
+    isApplicable: (evidence) => evidence.manifests.some((manifest) => manifest.scripts.some((script) => script.classification?.relevant)),
     execute: ({ capability, evidence, rootManifest }) => {
       const findings = inspectCommandTargets({ evidence, capability, excludePaths: rootManifest ? [rootManifest] : [] });
       return findings.length > 0 ? findings : [finding({

@@ -8,6 +8,8 @@ import { CapabilityRegistry } from '../src/capabilities/registry.js';
 import { registerCommandTargetCapability } from '../src/capabilities/commandTarget.js';
 import { registerRepositoryRootCapability } from '../src/capabilities/repositoryRoot.js';
 import { collectRepositoryEvidence } from '../src/evidence/collect.js';
+import { classifyScriptName, discoverScriptCandidates } from '../src/evidence/scripts.js';
+import { recognizedNodeTest, inspectCommandTargets } from '../src/evidence/commandTargets.js';
 import { createCapabilityAddress, isParentAddress } from '../src/mdbo/address.js';
 import { OPERATORS, executionOrder } from '../src/operators/index.js';
 import { discoverRepositoryRoot } from '../src/repository/root.js';
@@ -156,4 +158,48 @@ test('collects package manifests as evidence without dependency directories', ()
   const evidence = collectRepositoryEvidence(root);
   assert.ok(evidence.manifests.some((manifest) => manifest.relative_path === 'probes/node/package.json'));
   assert.equal(evidence.manifests.some((manifest) => manifest.relative_path.includes('node_modules')), false);
+});
+
+test('classifies supported script families and excludes irrelevant scripts', () => {
+  for (const name of ['test', 'test:startup', 'check:contracts', 'verify', 'verify:routes', 'start', 'start:watch', 'startup', 'startup:contract', 'health', 'health:probe', 'ready', 'ready:deep']) {
+    assert.equal(classifyScriptName(name).relevant, true, name);
+  }
+  for (const name of ['build', 'dev', 'lint', 'format', 'deploy']) {
+    assert.equal(classifyScriptName(name).relevant, false, name);
+  }
+});
+
+test('discovers multiple relevant scripts in stable manifest/name order', () => {
+  const candidates = discoverScriptCandidates({ manifests: [
+    { relative_path: 'z/package.json', scripts: [{ name: 'test:two', command: 'node --test two.js' }, { name: 'build', command: 'x' }] },
+    { relative_path: 'a/package.json', scripts: [{ name: 'startup', command: 'echo ready' }, { name: 'check:one', command: 'echo check' }] },
+  ] });
+  assert.deepEqual(candidates.map(({ manifest, script }) => `${manifest.relative_path}:${script.name}`), [
+    'a/package.json:check:one',
+    'a/package.json:startup',
+    'z/package.json:test:two',
+  ]);
+});
+
+test('extracts all supported Node test targets', () => {
+  assert.deepEqual(recognizedNodeTest('node --test one.js two.js'), {
+    executable: 'node',
+    args: ['--test', 'one.js', 'two.js'],
+    targets: ['one.js', 'two.js'],
+  });
+});
+
+test('reports unsupported relevant command shapes as NOT_ESTABLISHED', () => {
+  const capability = { address: createCapabilityAddress(['skill', 'repository-command', 'target-resolution']) };
+  const findings = inspectCommandTargets({
+    capability,
+    evidence: { manifests: [{
+      path: join(root, 'package.json'),
+      relative_path: 'package.json',
+      parse_status: 'PASS',
+      scripts: [{ name: 'verify:contract', command: 'echo ready', classification: classifyScriptName('verify:contract') }],
+    }] },
+  });
+  assert.equal(findings[0].status, 'NOT_ESTABLISHED');
+  assert.equal(findings[0].diagnostic_id, 'START_COMMAND_SHAPE_UNSUPPORTED');
 });

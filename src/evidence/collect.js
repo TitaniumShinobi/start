@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, lstatSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { classifyScriptName } from './scripts.js';
 
 const SKIP_DIRECTORIES = new Set([
   '.git',
@@ -58,7 +59,7 @@ export function collectRepositoryEvidence(root) {
       package_manager: 'npm-compatible',
       scripts: Object.entries(parsed.scripts || {})
         .filter(([, command]) => typeof command === 'string')
-        .map(([name, command]) => ({ name, command }))
+        .map(([name, command]) => ({ name, command, classification: classifyScriptName(name) }))
         .sort((a, b) => a.name.localeCompare(b.name)),
     });
   }
