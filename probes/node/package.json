@@ -1,0 +1,17 @@
+{
+  "name": "@life/start-probes",
+  "version": "0.1.0",
+  "private": true,
+  "description": "LIFE Technology startup/runtime-health probe primitives: health, readiness, graceful shutdown, port checks. Framework-neutral (Express-compatible), ESM, Node >= 20.",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/"
+  }
+}

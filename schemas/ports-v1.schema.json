@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://life.technology/start/schemas/ports-v1.schema.json",
+  "title": "LIFE Port Registry v1",
+  "type": "object",
+  "required": ["contract", "version", "authority", "ports"],
+  "properties": {
+    "contract": { "const": "life-ports/v1" },
+    "version": { "type": "string" },
+    "authority": { "const": "start" },
+    "description": { "type": "string" },
+    "ports": {
+      "type": "object",
+      "additionalProperties": false,
+      "propertyNames": { "pattern": "^[a-z0-9-]+$" },
+      "patternProperties": {
+        "^[a-z0-9-]+$": {
+          "type": "object",
+          "required": ["bind", "kind", "verified"],
+          "properties": {
+            "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+            "port_dev": { "type": "integer", "minimum": 1, "maximum": 65535 },
+            "port_prod": { "type": "integer", "minimum": 1, "maximum": 65535 },
+            "bind": { "type": "string", "pattern": "^[0-9.]+$" },
+            "kind": { "type": "string", "enum": ["backend-api", "frontend-vite", "frontend-proxy", "backend-health", "backend-gateway", "external-service"] },
+            "env": { "type": ["string", "null"] },
+            "additional_env_host": { "type": "string" },
+            "source": { "type": "string" },
+            "note": { "type": "string" },
+            "verified": { "type": "boolean" }
+          },
+          "anyOf": [
+            { "required": ["port"] },
+            { "required": ["port_dev", "port_prod"] }
+          ]
+        }
+      }
+    },
+    "audit_notes": { "type": "object" }
+  }
+}

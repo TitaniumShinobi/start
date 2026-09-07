@@ -1,0 +1,45 @@
+{
+  "contract": "life-health/v1",
+  "version": "1.0.0",
+  "description": "Liveness contract. Distinct from /ready operational readiness. /health only answers 'is the process alive and its main loop responsive?' It may be 200 while the product is still initializing.",
+  "authority": "start",
+  "endpoint": {
+    "http_method": "GET",
+    "allowed_path_patterns": ["/health", "/api/health", "/healthz"],
+    "success_status": 200,
+    "failure_status": 503
+  },
+  "response_shape": {
+    "ok": {
+      "type": "boolean",
+      "required": true,
+      "description": "true when the process is alive and its HTTP handler is responsive."
+    },
+    "service": {
+      "type": "string",
+      "required": true,
+      "examples": ["auth", "chatty", "vvault", "cleanhouse", "mirage", "vxrunner"]
+    },
+    "contract": {
+      "type": "string",
+      "required": true,
+      "const": "life-health/v1",
+      "description": "Versioned contract identifier the implementation claims to satisfy."
+    },
+    "uptime_seconds": {
+      "type": "number",
+      "required": false,
+      "minimum": 0
+    }
+  },
+  "semantics": {
+    "must_be_immediate": true,
+    "description": "Must return as soon as the HTTP listener binds, with no external dependency checks.",
+    "must_not_check_external_dependencies": true,
+    "description": "DB, VVAULT, API providers, etc. are NOT checked by /health. Those belong in /ready.",
+    "may_be_available_before_readiness": true,
+    "description": "/health 200 is allowed while /ready is 503.",
+    "distinct_from_readiness": true,
+    "description": "A 200 from /health is NOT evidence of product readiness."
+  }
+}

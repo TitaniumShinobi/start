@@ -1,0 +1,77 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://life.technology/start/schemas/health-v1.schema.json",
+  "title": "LIFE Health (Liveness) Contract v1",
+  "type": "object",
+  "required": ["contract", "version", "authority", "endpoint", "response_shape", "semantics"],
+  "properties": {
+    "contract": { "const": "life-health/v1" },
+    "version": { "type": "string" },
+    "authority": { "const": "start" },
+    "description": { "type": "string" },
+    "endpoint": {
+      "type": "object",
+      "required": ["http_method", "success_status", "failure_status"],
+      "properties": {
+        "http_method": { "const": "GET" },
+        "allowed_path_patterns": { "type": "array", "items": { "type": "string" } },
+        "success_status": { "const": 200 },
+        "failure_status": { "const": 503 }
+      }
+    },
+    "response_shape": {
+      "type": "object",
+      "description": "Documentation of the HTTP response body fields. Each key is a field descriptor, NOT a JSON Schema for the field itself. Products emit a body whose fields match these types.",
+      "required": ["ok", "service", "contract"],
+      "properties": {
+        "ok": {
+          "type": "object",
+          "required": ["type", "required"],
+          "properties": {
+            "type": { "const": "boolean" },
+            "required": { "const": true },
+            "description": { "type": "string" }
+          }
+        },
+        "service": {
+          "type": "object",
+          "required": ["type", "required"],
+          "properties": {
+            "type": { "const": "string" },
+            "required": { "const": true },
+            "examples": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "contract": {
+          "type": "object",
+          "required": ["type", "required", "const"],
+          "properties": {
+            "type": { "const": "string" },
+            "required": { "const": true },
+            "const": { "const": "life-health/v1" },
+            "description": { "type": "string" }
+          }
+        },
+        "uptime_seconds": {
+          "type": "object",
+          "required": ["type"],
+          "properties": {
+            "type": { "const": "number" },
+            "required": { "type": "boolean" },
+            "minimum": { "const": 0 }
+          }
+        }
+      }
+    },
+    "semantics": {
+      "type": "object",
+      "required": ["must_be_immediate", "must_not_check_external_dependencies", "may_be_available_before_readiness", "distinct_from_readiness"],
+      "properties": {
+        "must_be_immediate": { "const": true },
+        "must_not_check_external_dependencies": { "const": true },
+        "may_be_available_before_readiness": { "const": true },
+        "distinct_from_readiness": { "const": true }
+      }
+    }
+  }
+}

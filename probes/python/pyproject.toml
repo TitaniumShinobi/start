@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "start-probes"
+version = "0.1.0"
+description = "LIFE Technology startup/runtime-health probe primitives (health, readiness, graceful shutdown, port checks). Flask/WSGI-compatible."
+requires-python = ">=3.9"
+license = { text = "Proprietary" }
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["start_probes*"]

@@ -1,0 +1,62 @@
+{
+  "contract": "life-readiness/v1",
+  "version": "1.0.0",
+  "description": "Operational readiness contract. Distinct from /health liveness. A product MUST NOT report ready until all initialization has completed; readiness MUST fail closed.",
+  "authority": "start",
+  "endpoint": {
+    "http_method": "GET",
+    "allowed_path_patterns": ["/ready", "/api/ready", "/api/vvault/ready"],
+    "success_status": 200,
+    "failure_status": 503
+  },
+  "response_shape": {
+    "ready": {
+      "type": "boolean",
+      "required": true,
+      "description": "true only when ALL internal subsystems required to serve traffic are operational."
+    },
+    "service": {
+      "type": "string",
+      "required": true,
+      "examples": ["auth", "chatty", "vvault", "cleanhouse", "vxrunner"]
+    },
+    "contract": {
+      "type": "string",
+      "required": true,
+      "const": "life-readiness/v1",
+      "description": "Versioned contract identifier the implementation claims to satisfy."
+    },
+    "checks": {
+      "type": "object",
+      "required": false,
+      "description": "Optional per-subsystem status map. Keys are subsystem names, values are booleans (true = ready).",
+      "value_type": "boolean"
+    },
+    "lease_seconds": {
+      "type": "integer",
+      "required": false,
+      "minimum": 1,
+      "description": "How long a computed readiness snapshot remains valid before it must be refreshed. After expiry, readiness MUST revert to false."
+    },
+    "timestamp": {
+      "type": "string",
+      "required": false,
+      "format": "date-time",
+      "description": "ISO 8601 time at which this readiness snapshot was computed."
+    }
+  },
+  "semantics": {
+    "must_be_atomic": true,
+    "description": "The response represents the whole product's readiness, not a subset. If ANY critical subsystem is not ready, ready MUST be false.",
+    "must_not_predate_deferred_init": true,
+    "description": "ready MUST remain false until deferred/async initialization (DB pools, capability projections, caches, background workers) completes.",
+    "must_fail_closed": true,
+    "description": "If readiness cannot be determined (lease expired, dependency unreachable, probe error), the endpoint MUST return 503, never a best-effort 200.",
+    "must_not_cache_beyond_lease_seconds": true,
+    "description": "A computed-ready snapshot stored longer than lease_seconds is considered stale and MUST be treated as not-ready.",
+    "relationship_to_health": "distinct",
+    "description": "/ready is operational readiness, independent of /health liveness. /health may be 200 while /ready is 503.",
+    "never_true_before_init": true,
+    "description": "A product MUST NOT set ready=true at listener-bind time. ready=true is only permitted after all initialization has completed successfully."
+  }
+}

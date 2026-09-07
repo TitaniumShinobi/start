@@ -1,0 +1,116 @@
+{
+  "contract": "life-ports/v1",
+  "version": "1.0.0",
+  "description": "Ecosystem port registry for LIFE Technology. All values verified against repository source on 2026-09-03.",
+  "authority": "start",
+  "ports": {
+    "auth": {
+      "port": 1111,
+      "bind": "127.0.0.1",
+      "kind": "backend-api",
+      "env": "AUTH_PORT",
+      "source": "auth/src/config.ts:44-46",
+      "verified": true
+    },
+    "chatty-backend": {
+      "port_dev": 5050,
+      "port_prod": 5000,
+      "bind": "127.0.0.1",
+      "kind": "backend-api",
+      "env": "PORT",
+      "source": "chatty/server/server.js:2409-2418",
+      "note": "Server explicitly rejects PORT=5173 (Vite leak).",
+      "verified": true
+    },
+    "chatty-frontend": {
+      "port": 5173,
+      "bind": "127.0.0.1",
+      "kind": "frontend-vite",
+      "env": "CHATTY_STABLE_PORT",
+      "source": "chatty/scripts/chatty-stable-frontend.mjs:10-11; chatty/scripts/keep-running.sh:38",
+      "verified": true
+    },
+    "code": {
+      "port": 2048,
+      "bind": "127.0.0.1",
+      "kind": "frontend-vite",
+      "env": null,
+      "source": "code/vite.config.ts:82-83",
+      "note": "strictPort: true — fails if occupied.",
+      "verified": true
+    },
+    "vvault-backend": {
+      "port": 8000,
+      "bind": "0.0.0.0",
+      "kind": "backend-api",
+      "env": "PORT",
+      "additional_env_host": "VVAULT_BACKEND_HOST",
+      "source": "vvault/vvault/server/vvault_web_server.py:15586,15654-15656",
+      "verified": true
+    },
+    "vvault-frontend": {
+      "port": 7784,
+      "bind": "127.0.0.1",
+      "kind": "frontend-proxy",
+      "env": null,
+      "source": "vvault/scripts/vvault_frontend_proxy.py:145",
+      "verified": true
+    },
+    "quantum-renderer": {
+      "port": 8173,
+      "bind": "127.0.0.1",
+      "kind": "frontend-vite",
+      "env": "VITE_DEV_PORT",
+      "source": "quantum/apps/electron-shell/scripts/dev.js:71-72",
+      "note": "Uses get-port; may shift if occupied.",
+      "verified": true
+    },
+    "cleanhouse": {
+      "port": 3333,
+      "bind": "127.0.0.1",
+      "kind": "backend-api",
+      "env": "CLEANHOUSE_PORT",
+      "additional_env_host": "CLEANHOUSE_HOST",
+      "source": "cleanhouse/backend/server.py:59,156-162",
+      "verified": true
+    },
+    "mirage": {
+      "port": 8888,
+      "bind": "127.0.0.1",
+      "kind": "backend-api",
+      "env": "PORT",
+      "source": "mirage/server.js:7",
+      "verified": true
+    },
+    "vxrunner-health": {
+      "port": 18080,
+      "bind": "127.0.0.1",
+      "kind": "backend-health",
+      "env": "VXRUNNER_HEALTH_PORT",
+      "source": "vxrunner/corefiles/health_server.py:15; vxrunner/brain.py:221",
+      "verified": true
+    },
+    "vxrunner-gateway": {
+      "port": 8080,
+      "bind": "0.0.0.0",
+      "kind": "backend-gateway",
+      "env": null,
+      "source": "vxrunner/gateway/llm_gateway.py:233",
+      "note": "Hardcoded, not configurable. See audit gap #11 (port 8080 mirrors VVAULT's conventional space).",
+      "verified": true
+    },
+    "ollama": {
+      "port": 11434,
+      "bind": "127.0.0.1",
+      "kind": "external-service",
+      "env": "OLLAMA_HOST",
+      "source": "chatty/scripts/keep-running.sh:55",
+      "verified": true
+    }
+  },
+  "audit_notes": {
+    "cross_reference": "All ports verified against auth/docs/LOCAL_PORTS.md AND repository source on 2026-09-03; all 10 doc entries match source.",
+    "not_in_local_ports_doc": ["vxrunner-health", "vxrunner-gateway"],
+    "known_conflict_candidate": "vxrunner-gateway port 8080 sits in the same range as VVAULT backend port 8000; flagged for future reconciliation, NOT resolved here."
+  }
+}

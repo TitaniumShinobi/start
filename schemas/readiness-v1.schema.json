@@ -1,0 +1,100 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://life.technology/start/schemas/readiness-v1.schema.json",
+  "title": "LIFE Readiness Contract v1",
+  "type": "object",
+  "required": ["contract", "version", "authority", "endpoint", "response_shape", "semantics"],
+  "properties": {
+    "contract": { "const": "life-readiness/v1" },
+    "version": { "type": "string" },
+    "authority": { "const": "start" },
+    "description": { "type": "string" },
+    "endpoint": {
+      "type": "object",
+      "required": ["http_method", "success_status", "failure_status"],
+      "properties": {
+        "http_method": { "const": "GET" },
+        "allowed_path_patterns": { "type": "array", "items": { "type": "string" } },
+        "success_status": { "const": 200 },
+        "failure_status": { "const": 503 }
+      }
+    },
+    "response_shape": {
+      "type": "object",
+      "description": "Documentation of the HTTP response body fields. Each key is a field descriptor, NOT a JSON Schema for the field itself. Products emit a body whose fields match these types.",
+      "required": ["ready", "service", "contract"],
+      "properties": {
+        "ready": {
+          "type": "object",
+          "required": ["type", "required"],
+          "properties": {
+            "type": { "const": "boolean" },
+            "required": { "const": true },
+            "description": { "type": "string" }
+          }
+        },
+        "service": {
+          "type": "object",
+          "required": ["type", "required"],
+          "properties": {
+            "type": { "const": "string" },
+            "required": { "const": true },
+            "examples": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "contract": {
+          "type": "object",
+          "required": ["type", "required", "const"],
+          "properties": {
+            "type": { "const": "string" },
+            "required": { "const": true },
+            "const": { "const": "life-readiness/v1" },
+            "description": { "type": "string" }
+          }
+        },
+        "checks": {
+          "type": "object",
+          "required": ["type"],
+          "properties": {
+            "type": { "const": "object" },
+            "required": { "type": "boolean" },
+            "description": { "type": "string" },
+            "value_type": { "type": "string" }
+          }
+        },
+        "lease_seconds": {
+          "type": "object",
+          "required": ["type", "minimum"],
+          "properties": {
+            "type": { "const": "integer" },
+            "required": { "type": "boolean" },
+            "minimum": { "const": 1 },
+            "description": { "type": "string" }
+          }
+        },
+        "timestamp": {
+          "type": "object",
+          "required": ["type"],
+          "properties": {
+            "type": { "const": "string" },
+            "required": { "type": "boolean" },
+            "format": { "type": "string" },
+            "description": { "type": "string" }
+          }
+        }
+      }
+    },
+    "semantics": {
+      "type": "object",
+      "required": ["must_be_atomic", "must_not_predate_deferred_init", "must_fail_closed", "must_not_cache_beyond_lease_seconds", "never_true_before_init"],
+      "properties": {
+        "must_be_atomic": { "const": true },
+        "must_not_predate_deferred_init": { "const": true },
+        "must_fail_closed": { "const": true },
+        "must_not_cache_beyond_lease_seconds": { "const": true },
+        "never_true_before_init": { "const": true },
+        "relationship_to_health": { "type": "string" }
+      }
+    }
+  }
+}
