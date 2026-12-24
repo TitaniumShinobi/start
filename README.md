@@ -8,7 +8,7 @@ Start is LIFE Technology’s free startup and runtime-health Wizard. It helps de
 
 ## Use Start
 
-This private repository contains the source baseline, not a Marketplace release. With Node.js installed, run its CLI from this checkout against a repository you trust:
+This repository contains the source baseline, not a Marketplace release. With Node.js installed, run its CLI from this checkout against a repository you trust:
 
 ```sh
 node bin/start --json
